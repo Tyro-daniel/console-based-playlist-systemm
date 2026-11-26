@@ -10,13 +10,13 @@ This project is a Python console application for managing music playlists.
 From the project folder:
 
 ```bash
-python playlist_system.py
+python main.py
 ```
 
 Optional demo data:
 
 ```bash
-python playlist_system.py --demo
+python main.py --demo
 ```
 
 ## Features included
@@ -40,3 +40,12 @@ python playlist_system.py --demo
 ```bash
 python -m unittest discover -s tests -q
 ```
+
+## Code structure
+- `main.py` - application entry point
+- `playlist_app.py` - console menus and user interaction
+- `authentication.py` - login and account lockout logic
+- `playlist_manager.py` - playlist and song operations
+- `playlist.py` - playlist data and list operations
+- `song.py` - song data
+- `playlist_system.py` - backward-compatible imports for the original module name
