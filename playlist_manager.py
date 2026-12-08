@@ -9,6 +9,7 @@ class PlaylistManager:
     """High-level controller for playlist creation, modification, and export."""
 
     def __init__(self) -> None:
+        """Initialize an empty mapping of playlist names to Playlist objects."""
         self._playlists: Dict[str, Playlist] = {}
 
     @property
@@ -17,6 +18,11 @@ class PlaylistManager:
         return self._playlists
 
     def create_playlist(self, name: str) -> Playlist:
+        """Validate, create, store, and return a uniquely named playlist.
+
+        Raises:
+            ValueError: If the name is blank or already in use.
+        """
         cleaned_name = name.strip()
         if not cleaned_name:
             raise ValueError("Playlist name cannot be empty.")
@@ -28,6 +34,11 @@ class PlaylistManager:
         return playlist
 
     def rename_playlist(self, old_name: str, new_name: str) -> None:
+        """Rename an existing playlist while preventing blank or duplicate names.
+
+        Raises:
+            ValueError: If either name is invalid or the original is missing.
+        """
         original_name = old_name.strip()
         replacement_name = new_name.strip()
 
@@ -47,6 +58,7 @@ class PlaylistManager:
         self.playlists[replacement_name] = playlist
 
     def remove_playlist(self, name: str) -> bool:
+        """Remove a playlist by exact name and report whether it existed."""
         cleaned_name = name.strip()
         if cleaned_name in self.playlists:
             del self.playlists[cleaned_name]
@@ -54,6 +66,7 @@ class PlaylistManager:
         return False
 
     def add_song_to_playlist(self, playlist_name: str, song: Song) -> None:
+        """Find a playlist and append the supplied song to it."""
         self.get_playlist(playlist_name).add_song(song)
 
     def change_song_in_playlist(
@@ -64,13 +77,28 @@ class PlaylistManager:
         new_singer: str,
         new_genre: str,
     ) -> bool:
+        """Update a named song in a playlist and return whether it was found.
+
+        Raises:
+            ValueError: If the requested playlist does not exist.
+        """
         playlist = self.get_playlist(playlist_name)
         return playlist.update_song(song_name, new_name, new_singer, new_genre)
 
     def remove_song_from_playlist(self, playlist_name: str, song_name: str) -> bool:
+        """Remove a song by name and report whether it was found.
+
+        Raises:
+            ValueError: If the requested playlist does not exist.
+        """
         return self.get_playlist(playlist_name).remove_song_by_name(song_name)
 
     def get_playlist(self, name: str) -> Playlist:
+        """Return a playlist by case-insensitive name.
+
+        Raises:
+            ValueError: If no playlist has the requested name.
+        """
         cleaned_name = name.strip()
         for playlist_name, playlist in self.playlists.items():
             if playlist_name.lower() == cleaned_name.lower():
@@ -78,9 +106,21 @@ class PlaylistManager:
         raise ValueError(f"Playlist '{cleaned_name}' does not exist.")
 
     def list_playlists_sorted(self) -> List[str]:
+        """Return playlist names in case-insensitive alphabetical order."""
         return sorted(self.playlists.keys(), key=str.lower)
 
+    def sort_songs_in_all_playlists(self) -> None:
+        """Sort the songs in every playlist by name in ascending order."""
+        for playlist in self.playlists.values():
+            playlist.sort_songs_by_name()
+
+    def shuffle_songs_in_all_playlists(self) -> None:
+        """Randomize the song order in every playlist."""
+        for playlist in self.playlists.values():
+            playlist.shuffle_songs()
+
     def find_duplicate_songs(self) -> Dict[Tuple[str, str, str], List[str]]:
+        """Map each repeated song identity to the playlists where it appears."""
         occurrences: Dict[Tuple[str, str, str], List[str]] = {}
         for playlist_name, playlist in self.playlists.items():
             for song in playlist.songs:
@@ -93,6 +133,10 @@ class PlaylistManager:
         return duplicates
 
     def export_playlists(self, file_path: str | Path) -> str:
+        """Write playlists in the readable text format and return the file path.
+
+        Parent directories are created when needed. Existing files are replaced.
+        """
         export_path = Path(file_path)
         export_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -111,6 +155,15 @@ class PlaylistManager:
         return str(export_path)
 
     def import_playlists_from_file(self, file_path: str | Path) -> None:
+        """Load playlists and valid song rows from a previously exported text file.
+
+        Songs are added to matching playlists already held by this manager.
+
+        Raises:
+            FileNotFoundError: If the import file does not exist.
+            OSError: If the file cannot be read.
+            ValueError: If imported playlist data fails validation.
+        """
         import_path = Path(file_path)
         if not import_path.exists():
             raise FileNotFoundError(f"File '{import_path}' does not exist.")

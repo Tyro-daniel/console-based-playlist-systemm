@@ -7,6 +7,7 @@ class PlaylistApp:
     """Console-based application to manage playlists and songs."""
 
     def __init__(self, use_demo_data: bool = False) -> None:
+        """Create authentication and playlist services, optionally loading samples."""
         self.auth_system = AuthenticationSystem()
         self.playlist_manager = PlaylistManager()
         self._demo_data_loaded = False
@@ -36,6 +37,7 @@ class PlaylistApp:
         self._demo_data_loaded = True
 
     def login(self) -> bool:
+        """Prompt for credentials until login succeeds or the account is locked."""
         print("\n=== Playlist Authentication ===")
         while True:
             if self.auth_system.is_locked():
@@ -50,6 +52,7 @@ class PlaylistApp:
                 return True
 
     def display_menu(self) -> None:
+        """Print the available playlist-management options."""
         print("\n=== Playlist Management System ===")
         print("1. Create a playlist")
         print("2. Add a song to a playlist")
@@ -60,13 +63,14 @@ class PlaylistApp:
         print("7. Display all playlists")
         print("8. Find duplicate songs")
         print("9. Sort playlists by name")
-        print("10. Sort songs in a playlist by name")
-        print("11. Shuffle songs in a playlist")
+        print("10. Sort songs in all playlists by name")
+        print("11. Shuffle songs in all playlists")
         print("12. Export playlists to a text file")
         print("13. Load playlists from a file")
         print("14. Quit")
 
     def _prompt_for_song(self) -> Song:
+        """Collect song details and return a Song, rejecting empty fields."""
         name = input("Song name: ").strip()
         singer = input("Singer name: ").strip()
         genre = input("Genre: ").strip()
@@ -75,6 +79,7 @@ class PlaylistApp:
         return Song(name, singer, genre)
 
     def create_playlist_menu(self) -> None:
+        """Ask for a playlist name and display the creation result."""
         name = input("Enter playlist name: ").strip()
         try:
             self.playlist_manager.create_playlist(name)
@@ -83,6 +88,7 @@ class PlaylistApp:
             print(f"Error: {exc}")
 
     def add_song_menu(self) -> None:
+        """Ask for a playlist and song details, then add the song."""
         playlist_name = input("Playlist name: ").strip()
         try:
             song = self._prompt_for_song()
@@ -92,6 +98,7 @@ class PlaylistApp:
             print(f"Error: {exc}")
 
     def change_song_menu(self) -> None:
+        """Collect replacement details and report whether the song was updated."""
         playlist_name = input("Playlist name: ").strip()
         song_name = input("Current song name to change: ").strip()
         new_name = input("New song name: ").strip()
@@ -109,6 +116,7 @@ class PlaylistApp:
             print(f"Error: {exc}")
 
     def rename_playlist_menu(self) -> None:
+        """Ask for old and new playlist names and report the result."""
         old_name = input("Current playlist name: ").strip()
         new_name = input("New playlist name: ").strip()
         try:
@@ -118,6 +126,7 @@ class PlaylistApp:
             print(f"Error: {exc}")
 
     def remove_playlist_menu(self) -> None:
+        """Ask which playlist to remove and report whether it existed."""
         name = input("Playlist name to remove: ").strip()
         if self.playlist_manager.remove_playlist(name):
             print(f"Playlist '{name}' removed successfully.")
@@ -125,6 +134,7 @@ class PlaylistApp:
             print(f"Playlist '{name}' was not found.")
 
     def remove_song_menu(self) -> None:
+        """Ask which song to remove and report whether it was found."""
         playlist_name = input("Playlist name: ").strip()
         song_name = input("Song name to remove: ").strip()
         try:
@@ -139,6 +149,7 @@ class PlaylistApp:
             print(f"Error: {exc}")
 
     def display_playlists(self) -> None:
+        """Print every playlist and its songs in alphabetical playlist order."""
         if not self.playlist_manager.playlists:
             print("No playlists have been created yet.")
             return
@@ -152,6 +163,7 @@ class PlaylistApp:
                 print(f"  {index}. {song.format_for_display()}")
 
     def duplicate_song_menu(self) -> None:
+        """Display duplicate songs and the playlists containing them."""
         duplicates = self.playlist_manager.find_duplicate_songs()
         if not duplicates:
             print("No duplicate songs were found.")
@@ -165,6 +177,7 @@ class PlaylistApp:
             )
 
     def sort_playlists_menu(self) -> None:
+        """Print playlist names in ascending alphabetical order."""
         sorted_names = self.playlist_manager.list_playlists_sorted()
         if not sorted_names:
             print("No playlists available to sort.")
@@ -174,28 +187,25 @@ class PlaylistApp:
             print(f"  {index}. {name}")
 
     def sort_songs_menu(self) -> None:
-        playlist_name = input("Playlist name: ").strip()
-        try:
-            playlist = self.playlist_manager.get_playlist(playlist_name)
-            playlist.sort_songs_by_name()
-            print(f"Songs in '{playlist_name}' sorted by name.")
-            for index, song in enumerate(playlist.songs, start=1):
-                print(f"  {index}. {song.format_for_display()}")
-        except ValueError as exc:
-            print(f"Error: {exc}")
+        """Sort every playlist's songs by name and display the updated lists."""
+        if not self.playlist_manager.playlists:
+            print("No playlists available to sort.")
+            return
+        self.playlist_manager.sort_songs_in_all_playlists()
+        print("Songs in all playlists sorted by name.")
+        self.display_playlists()
 
     def shuffle_songs_menu(self) -> None:
-        playlist_name = input("Playlist name: ").strip()
-        try:
-            playlist = self.playlist_manager.get_playlist(playlist_name)
-            playlist.shuffle_songs()
-            print(f"Songs in '{playlist_name}' have been shuffled.")
-            for index, song in enumerate(playlist.songs, start=1):
-                print(f"  {index}. {song.format_for_display()}")
-        except ValueError as exc:
-            print(f"Error: {exc}")
+        """Shuffle every playlist's songs and display the updated lists."""
+        if not self.playlist_manager.playlists:
+            print("No playlists available to shuffle.")
+            return
+        self.playlist_manager.shuffle_songs_in_all_playlists()
+        print("Songs in all playlists have been shuffled.")
+        self.display_playlists()
 
     def export_playlists_menu(self) -> None:
+        """Ask for an export path, save playlists, and report file errors."""
         file_name = input("Enter file path to export to: ").strip()
         file_name = file_name or "playlists_export.txt"
         try:
@@ -205,6 +215,7 @@ class PlaylistApp:
             print(f"Error writing export file: {exc}")
 
     def import_playlists_menu(self) -> None:
+        """Ask for an export file path, import its playlists, and report errors."""
         file_name = input("Enter export file path to import: ").strip()
         try:
             self.playlist_manager.import_playlists_from_file(file_name)
@@ -213,6 +224,7 @@ class PlaylistApp:
             print(f"Error importing playlists: {exc}")
 
     def run(self) -> None:
+        """Authenticate the user, dispatch menu choices, and exit on option 14."""
         if not self.login():
             print("Application closed because the user did not log in successfully.")
             return

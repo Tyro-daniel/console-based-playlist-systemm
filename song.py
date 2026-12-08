@@ -7,6 +7,7 @@ class Song(NamedEntity):
     """Represents a single song in a playlist."""
 
     def __init__(self, name: str, singer: str, genre: str) -> None:
+        """Create a song with a validated name, singer, and genre."""
         self.set_name(name)
         self.singer = singer.strip()
         self.genre = genre.strip()

@@ -11,10 +11,19 @@ class AuthenticationSystem:
     LOCKOUT_DURATION = timedelta(minutes=5)
 
     def __init__(self) -> None:
+        """Start with no failed attempts and no active lockout."""
         self.failed_attempts = 0
         self.locked_until: Optional[datetime] = None
 
     def is_locked(self, now: Optional[datetime] = None) -> bool:
+        """Check lock status and clear an expired lockout.
+
+        Args:
+            now: Optional current time override, primarily useful for testing.
+
+        Returns:
+            True if the lockout is still active; otherwise False.
+        """
         current_time = now or datetime.now()
         if self.locked_until is not None and current_time < self.locked_until:
             return True
@@ -24,6 +33,10 @@ class AuthenticationSystem:
         return False
 
     def attempt_login(self, username: str, password: str) -> Tuple[bool, str]:
+        """Validate credentials and return success status with a user message.
+
+        Failed attempts are counted; reaching the limit starts a timed lockout.
+        """
         now = datetime.now()
         if self.is_locked(now):
             return False, "Account is locked. Please wait 5 minutes before trying again."

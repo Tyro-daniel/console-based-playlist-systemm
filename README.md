@@ -30,11 +30,11 @@ python main.py --demo
 - Display all playlists and songs
 - Detect duplicate songs across playlists
 - Sort playlists by name
-- Sort songs within a playlist
-- Shuffle songs in a playlist
+- Sort songs in all playlists by name
+- Shuffle songs in all playlists
 - Export playlists to a text file
 - Import playlists from a previously exported file
-- Automated test suite with 7 tests
+- Automated test suite with 9 tests
 
 ## Test command
 ```bash
